@@ -2,7 +2,7 @@
 
 A production-shaped reference platform that simulates **real-time trade surveillance and anomaly detection** on **Azure**, designed to demonstrate end-to-end **DevOps + platform engineering ownership** on an **event-driven, high-throughput data plane**: self-managed Kafka on AKS, autoscaling consumers (KEDA), ML-in-the-loop, retry/DLQ/circuit-breaker patterns, Datadog observability, GitHub Actions CI/CD with security gates.
 
-> **Sibling project to** *[Primary Markets DevOps Platform](https://github.com/zoltan-szekely/primary-markets-devops-platform)* (AWS/EKS).
+> **Sibling project to** *[Primary Markets DevOps Platform](https://github.com/zoltanszekely21/primary-markets-devops-platform)* (AWS/EKS).
 > Where the Primary Markets platform focuses on **release engineering, lifecycle, and compliance**, this one focuses on **runtime: streaming throughput, latency, backpressure, and autoscaling under load**.
 
 ---
