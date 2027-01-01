@@ -1,0 +1,11 @@
+{
+  "name": "[capital-markets] pod in CrashLoopBackOff",
+  "type": "service check",
+  "query": "\"kubernetes_state.container.waiting\".over(\"kube_namespace:capital-markets\",\"reason:CrashLoopBackOff\").last(2).count_by_status()",
+  "message": "Pod stuck in CrashLoopBackOff in capital-markets namespace.\n\nRunbook: docs/sre-ops/runbooks/rb-002-anomaly-detector-down.md\n\n@slack-capital-markets-alerts",
+  "tags": ["env:prod", "team:platform"],
+  "options": {
+    "thresholds": {"critical": 1, "warning": 1, "ok": 1},
+    "notify_no_data": false
+  }
+}

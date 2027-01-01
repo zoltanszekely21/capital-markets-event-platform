@@ -1,0 +1,22 @@
+# Allow APM/logs egress to Datadog intake. The Datadog agent runs as a DaemonSet
+# and reaches Datadog via the public internet (or via the env's NAT egress IP).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-datadog
+  namespace: capital-markets
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: capital-markets
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: datadog
+      ports:
+        - protocol: TCP
+          port: 8126           # APM trace agent
+        - protocol: UDP
+          port: 8125           # DogStatsD

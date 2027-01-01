@@ -1,0 +1,12 @@
+{
+  "name": "[capital-markets] surveillance-api 5xx rate > 1%",
+  "type": "query alert",
+  "query": "sum(last_5m):sum:trace.fastapi.request.errors{service:surveillance-api,env:prod}.as_count() / sum:trace.fastapi.request.hits{service:surveillance-api,env:prod}.as_count() > 0.01",
+  "message": "5xx error rate for surveillance-api exceeded 1% over 5m.\n\nRunbook: docs/sre-ops/runbooks/rb-002-anomaly-detector-down.md\n\n@pagerduty-capital-markets",
+  "tags": ["env:prod", "service:surveillance-api", "team:platform"],
+  "options": {
+    "thresholds": {"critical": 0.01, "warning": 0.005},
+    "notify_no_data": false,
+    "renotify_interval": 30
+  }
+}

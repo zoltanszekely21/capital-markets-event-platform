@@ -1,0 +1,19 @@
+# Allow ingress controller traffic to surveillance-api only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-surveillance-api-ingress
+  namespace: capital-markets
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: surveillance-api
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080

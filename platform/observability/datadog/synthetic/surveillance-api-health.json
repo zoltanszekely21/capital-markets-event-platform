@@ -1,0 +1,26 @@
+{
+  "name": "[capital-markets] surveillance-api /health",
+  "type": "api",
+  "subtype": "http",
+  "config": {
+    "request": {
+      "method": "GET",
+      "url": "https://surveillance-api.example.com/health",
+      "timeout": 5
+    },
+    "assertions": [
+      {"type": "statusCode", "operator": "is", "target": 200},
+      {"type": "responseTime", "operator": "lessThan", "target": 1000},
+      {"type": "body", "operator": "contains", "target": "ok"}
+    ]
+  },
+  "locations": ["aws:eu-west-2", "aws:eu-central-1"],
+  "options": {
+    "tick_every": 60,
+    "monitor_options": {
+      "renotify_interval": 30
+    }
+  },
+  "message": "Surveillance API health synthetic failing.\n\nRunbook: docs/sre-ops/runbooks/rb-002-anomaly-detector-down.md\n\n@pagerduty-capital-markets",
+  "tags": ["env:prod", "service:surveillance-api"]
+}

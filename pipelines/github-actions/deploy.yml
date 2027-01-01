@@ -1,0 +1,74 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to deploy to"
+        required: true
+        type: choice
+        options: [dev, uat, prod]
+      image_tag:
+        description: "Image tag to deploy (e.g. main, abc1234)"
+        required: true
+        default: main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    strategy:
+      max-parallel: 1
+      matrix:
+        service: [market-data-ingestor, surveillance-api, anomaly-detector, alert-dispatcher]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set kubectl context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: capmkts-${{ inputs.environment }}-rg
+          cluster-name: capmkts-${{ inputs.environment }}-aks
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.14.4
+
+      - name: Helm upgrade
+        run: |
+          helm upgrade --install ${{ matrix.service }} charts/${{ matrix.service }} \
+            --namespace capital-markets --create-namespace \
+            --set image.repository=${{ secrets.ACR_NAME }}.azurecr.io/${{ matrix.service }} \
+            --set image.tag=${{ inputs.image_tag }} \
+            --set env.ENV=${{ inputs.environment }} \
+            --set serviceAccount.workloadIdentityClientId=${{ secrets[format('WI_CLIENT_ID_{0}', matrix.service)] }} \
+            --wait --timeout 5m
+
+      - name: Smoke test (surveillance-api only)
+        if: matrix.service == 'surveillance-api'
+        run: |
+          kubectl -n capital-markets rollout status deploy/surveillance-api --timeout=3m
+          kubectl -n capital-markets run smoke-$RANDOM --rm -i --restart=Never \
+            --image=curlimages/curl:8.7.1 -- \
+            -fsS http://surveillance-api.capital-markets/health
+
+      - name: Notify Datadog event
+        if: always()
+        env:
+          DD_API_KEY: ${{ secrets.DD_API_KEY }}
+        run: |
+          curl -fsS -X POST "https://api.datadoghq.eu/api/v1/events" \
+            -H "DD-API-KEY: $DD_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"title\":\"Deploy ${{ matrix.service }} to ${{ inputs.environment }} - ${{ job.status }}\",\"text\":\"Tag: ${{ inputs.image_tag }}\",\"tags\":[\"env:${{ inputs.environment }}\",\"service:${{ matrix.service }}\"]}"

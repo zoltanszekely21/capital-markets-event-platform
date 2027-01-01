@@ -1,0 +1,34 @@
+{
+  "title": "Capital Markets - Infrastructure",
+  "description": "AKS, Postgres, Redis baseline health.",
+  "layout_type": "ordered",
+  "widgets": [
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "AKS node CPU by node",
+        "requests": [
+          {"q": "avg:kubernetes.cpu.usage.total{cluster_name:capmkts-prod} by {host}", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Postgres active connections",
+        "requests": [
+          {"q": "avg:postgresql.connections{db:surveillance}", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Redis hit ratio",
+        "requests": [
+          {"q": "(avg:redis.stats.keyspace_hits{*}.as_rate() / (avg:redis.stats.keyspace_hits{*}.as_rate() + avg:redis.stats.keyspace_misses{*}.as_rate())) * 100", "display_type": "line"}
+        ]
+      }
+    }
+  ]
+}

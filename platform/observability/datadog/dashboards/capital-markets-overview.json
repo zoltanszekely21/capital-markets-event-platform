@@ -1,0 +1,43 @@
+{
+  "title": "Capital Markets - Overview",
+  "description": "Top-level business + platform health for the trade surveillance pipeline.",
+  "layout_type": "ordered",
+  "widgets": [
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Ingest throughput (events/sec)",
+        "requests": [
+          {"q": "sum:trace.fastapi.request.hits{service:market-data-ingestor,resource_name:POST_/trades}.as_rate()", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Anomaly rate (anomalies/sec)",
+        "requests": [
+          {"q": "sum:capital_markets.anomaly.detected{*}.as_rate()", "display_type": "bars"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "End-to-end latency (ingest -> alert dispatched), p95",
+        "requests": [
+          {"q": "p95:capital_markets.pipeline.e2e_latency{*}", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "query_value",
+        "title": "DLQ depth (now)",
+        "requests": [
+          {"q": "sum:kafka.topic.size{topic:trades.anomalous.dlq}", "aggregator": "last"}
+        ]
+      }
+    }
+  ]
+}

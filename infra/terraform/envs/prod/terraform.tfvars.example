@@ -1,0 +1,7 @@
+subscription_id   = "00000000-0000-0000-0000-000000000000"
+pg_admin_password = "REPLACE_ME_WITH_A_STRONG_PASSWORD"
+
+# Production cluster-admin should be a small, audited AAD group.
+aks_admin_group_object_ids = [
+  # "<aad-group-object-id>"
+]

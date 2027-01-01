@@ -1,0 +1,44 @@
+datadog:
+  apiKeyExistingSecret: datadog-secret
+  appKeyExistingSecret: datadog-secret
+  site: datadoghq.eu
+  clusterName: capmkts-prod
+  tags:
+    - "env:prod"
+    - "project:capital-markets"
+    - "data_classification:internal-restricted"
+  apm:
+    portEnabled: true
+    socketEnabled: true
+  logs:
+    enabled: true
+    containerCollectAll: true
+    containerCollectUsingFiles: true
+  processAgent:
+    enabled: true
+  networkMonitoring:
+    enabled: true
+  systemProbe:
+    enabled: true
+  orchestratorExplorer:
+    enabled: true
+
+clusterAgent:
+  enabled: true
+  replicas: 2
+  metricsProvider:
+    enabled: true
+  admissionController:
+    enabled: true
+    mutateUnlabelled: false
+
+agents:
+  containers:
+    agent:
+      resources:
+        requests:
+          cpu: 200m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi

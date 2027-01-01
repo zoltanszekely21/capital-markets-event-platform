@@ -1,0 +1,11 @@
+{
+  "name": "[capital-markets] Postgres connection saturation > 80%",
+  "type": "query alert",
+  "query": "avg(last_5m):avg:postgresql.connections{db:surveillance,env:prod} / avg:postgresql.max_connections{db:surveillance,env:prod} * 100 > 80",
+  "message": "Postgres connection usage exceeded 80% of max.\n\nRunbook: docs/sre-ops/runbooks/rb-004-postgres-saturation.md\n\n@pagerduty-capital-markets",
+  "tags": ["env:prod", "team:platform", "db:surveillance"],
+  "options": {
+    "thresholds": {"critical": 80, "warning": 60},
+    "notify_no_data": false
+  }
+}

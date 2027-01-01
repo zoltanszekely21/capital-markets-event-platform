@@ -1,0 +1,45 @@
+{
+  "title": "Capital Markets - Event Pipeline Health",
+  "description": "Kafka, KEDA, and consumer health for the trade event pipeline.",
+  "layout_type": "ordered",
+  "widgets": [
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Consumer lag by group",
+        "requests": [
+          {"q": "sum:kafka.consumer_lag{*} by {consumer_group,topic}", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "anomaly-detector replicas (KEDA)",
+        "requests": [
+          {"q": "max:kubernetes_state.deployment.replicas_ready{deployment:anomaly-detector,kube_namespace:capital-markets}", "display_type": "area"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "alert-dispatcher: dispatched / DLQed / breaker-open",
+        "requests": [
+          {"q": "sum:capital_markets.alert.dispatched{*}.as_rate()", "display_type": "line"},
+          {"q": "sum:capital_markets.alert.dlq{*}.as_rate()", "display_type": "line"},
+          {"q": "sum:capital_markets.alert.breaker_open{*}.as_rate()", "display_type": "line"}
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Kafka under-replicated partitions",
+        "requests": [
+          {"q": "sum:kafka.replication.under_replicated_partitions{*}", "display_type": "bars"}
+        ]
+      }
+    }
+  ]
+}

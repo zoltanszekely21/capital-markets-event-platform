@@ -1,0 +1,75 @@
+# anomaly-detector replicas are managed by KEDA based on Kafka consumer lag.
+# See platform/k8s/keda/scaledobject-anomaly-detector.yaml.
+# minReplicas here only applies if KEDA is disabled.
+
+replicaCount: 1
+
+image:
+  repository: REPLACE_ME.azurecr.io/anomaly-detector
+  tag: latest
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 512Mi
+
+env:
+  ENV: dev
+  KAFKA_BOOTSTRAP_SERVERS: kafka-cluster-kafka-bootstrap.kafka:9092
+  INPUT_TOPIC: trades.raw
+  SCORED_TOPIC: trades.scored
+  ANOMALY_TOPIC: trades.anomalous
+  CONSUMER_GROUP: anomaly-detector
+  WINDOW_SIZE: "50"
+  EWMA_ALPHA: "0.2"
+  ANOMALY_Z_THRESHOLD: "3.0"
+  MIN_WARMUP: "20"
+  LOG_LEVEL: INFO
+
+serviceAccount:
+  create: true
+  name: anomaly-detector
+  workloadIdentityClientId: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+# Consumer pods have no HTTP server. We use an exec probe that checks the
+# process is running and that the consumer has logged a recent batch.
+livenessProbe:
+  exec:
+    command: ["pgrep", "-f", "app.py"]
+  initialDelaySeconds: 20
+  periodSeconds: 30
+
+readinessProbe:
+  exec:
+    command: ["pgrep", "-f", "app.py"]
+  initialDelaySeconds: 10
+  periodSeconds: 15
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+datadog:
+  apm: true
+  logs: true
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,13 @@
+{
+  "name": "[capital-markets] surveillance-api p95 latency > 500ms",
+  "type": "query alert",
+  "query": "avg(last_10m):p95:trace.fastapi.request.duration{service:surveillance-api,env:prod} > 0.5",
+  "message": "p95 latency for surveillance-api exceeded 500ms over 10m.\n\nRunbook: docs/sre-ops/runbooks/rb-001-kafka-consumer-lag.md (latency is often Kafka-lag-driven downstream)\n\n@pagerduty-capital-markets @slack-capital-markets-alerts",
+  "tags": ["env:prod", "service:surveillance-api", "team:platform"],
+  "options": {
+    "thresholds": {"critical": 0.5, "warning": 0.3},
+    "notify_no_data": false,
+    "renotify_interval": 30,
+    "evaluation_delay": 60
+  }
+}

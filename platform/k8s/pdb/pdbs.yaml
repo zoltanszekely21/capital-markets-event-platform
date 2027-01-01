@@ -1,0 +1,45 @@
+# PDBs are also templated in each Helm chart; this file is the platform-managed
+# version (kubectl apply -f) for clusters where charts are deployed by another team.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: market-data-ingestor
+  namespace: capital-markets
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: market-data-ingestor
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: surveillance-api
+  namespace: capital-markets
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: surveillance-api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: anomaly-detector
+  namespace: capital-markets
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: anomaly-detector
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: alert-dispatcher
+  namespace: capital-markets
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alert-dispatcher

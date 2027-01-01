@@ -1,0 +1,6 @@
+apiVersion: v2
+name: alert-dispatcher
+description: Anomaly alert dispatcher with DLQ, retry, and circuit breaker (KEDA-scaled)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

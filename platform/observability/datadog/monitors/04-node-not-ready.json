@@ -1,0 +1,11 @@
+{
+  "name": "[capital-markets] AKS node NotReady",
+  "type": "query alert",
+  "query": "max(last_5m):max:kubernetes_state.node.status{cluster_name:capmkts-prod,condition:Ready,status:false} > 0",
+  "message": "An AKS node is reporting NotReady.\n\nRunbook: docs/sre-ops/runbooks/rb-005-keda-not-scaling.md (capacity-related)\n\n@pagerduty-capital-markets",
+  "tags": ["env:prod", "team:platform"],
+  "options": {
+    "thresholds": {"critical": 0},
+    "notify_no_data": false
+  }
+}

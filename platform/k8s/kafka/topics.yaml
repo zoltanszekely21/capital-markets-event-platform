@@ -1,0 +1,67 @@
+# trades.raw - ingest stream, keyed by instrument
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: trades.raw
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: kafka-cluster
+spec:
+  partitions: 12
+  replicas: 3
+  config:
+    retention.ms: 604800000          # 7 days
+    cleanup.policy: delete
+    compression.type: lz4
+    min.insync.replicas: 2
+---
+# trades.scored - every event with its Z-score
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: trades.scored
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: kafka-cluster
+spec:
+  partitions: 12
+  replicas: 3
+  config:
+    retention.ms: 259200000          # 3 days
+    cleanup.policy: delete
+    compression.type: lz4
+    min.insync.replicas: 2
+---
+# trades.anomalous - subset flagged by detector
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: trades.anomalous
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: kafka-cluster
+spec:
+  partitions: 6
+  replicas: 3
+  config:
+    retention.ms: 2592000000         # 30 days - keep anomalies longer
+    cleanup.policy: delete
+    compression.type: lz4
+    min.insync.replicas: 2
+---
+# Dead-letter queue for alert-dispatcher
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: trades.anomalous.dlq
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: kafka-cluster
+spec:
+  partitions: 3
+  replicas: 3
+  config:
+    retention.ms: 2592000000         # 30 days
+    cleanup.policy: delete
+    compression.type: lz4
+    min.insync.replicas: 2

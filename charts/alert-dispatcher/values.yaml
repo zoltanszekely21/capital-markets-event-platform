@@ -1,0 +1,73 @@
+# alert-dispatcher replicas are managed by KEDA based on Kafka consumer lag
+# on the `trades.anomalous` topic. See platform/k8s/keda.
+
+replicaCount: 1
+
+image:
+  repository: REPLACE_ME.azurecr.io/alert-dispatcher
+  tag: latest
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+env:
+  ENV: dev
+  KAFKA_BOOTSTRAP_SERVERS: kafka-cluster-kafka-bootstrap.kafka:9092
+  INPUT_TOPIC: trades.anomalous
+  DLQ_TOPIC: trades.anomalous.dlq
+  CONSUMER_GROUP: alert-dispatcher
+  ALERT_WEBHOOK_URL: ""  # set per env; empty in dev = sink call skipped
+  RETRY_MAX_ATTEMPTS: "4"
+  BREAKER_FAIL_MAX: "5"
+  BREAKER_RESET_TIMEOUT_S: "30"
+  LOG_LEVEL: INFO
+
+# POSTGRES_DSN injected via Secrets Store CSI from Key Vault.
+
+serviceAccount:
+  create: true
+  name: alert-dispatcher
+  workloadIdentityClientId: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+livenessProbe:
+  exec:
+    command: ["pgrep", "-f", "app.py"]
+  initialDelaySeconds: 20
+  periodSeconds: 30
+
+readinessProbe:
+  exec:
+    command: ["pgrep", "-f", "app.py"]
+  initialDelaySeconds: 10
+  periodSeconds: 15
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+datadog:
+  apm: true
+  logs: true
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

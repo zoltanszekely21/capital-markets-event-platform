@@ -1,0 +1,12 @@
+{
+  "name": "[capital-markets] DLQ depth growing (trades.anomalous.dlq)",
+  "type": "query alert",
+  "query": "avg(last_15m):sum:kafka.topic.size{topic:trades.anomalous.dlq} > 100",
+  "message": "DLQ depth on trades.anomalous.dlq exceeded 100 events over 15m. Something is failing in alert-dispatcher (circuit breaker, exhausted retries, or permanent 4xx).\n\nRunbook: docs/sre-ops/runbooks/rb-003-dlq-buildup.md\n\n@pagerduty-capital-markets",
+  "tags": ["env:prod", "team:platform", "topic:trades.anomalous.dlq"],
+  "options": {
+    "thresholds": {"critical": 100, "warning": 25},
+    "notify_no_data": false,
+    "renotify_interval": 60
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "[capital-markets] Kafka consumer lag > 5000 (anomaly-detector)",
+  "type": "query alert",
+  "query": "avg(last_5m):sum:kafka.consumer_lag{consumer_group:anomaly-detector,topic:trades.raw} > 5000",
+  "message": "Anomaly detector consumer lag exceeded 5000 messages over 5m. KEDA should scale; if it does not, check pod/CPU pressure and Kafka broker health.\n\nRunbook: docs/sre-ops/runbooks/rb-001-kafka-consumer-lag.md\n\n@pagerduty-capital-markets",
+  "tags": ["env:prod", "team:platform", "topic:trades.raw"],
+  "options": {
+    "thresholds": {"critical": 5000, "warning": 2000},
+    "notify_no_data": true,
+    "no_data_timeframe": 10,
+    "renotify_interval": 30
+  }
+}

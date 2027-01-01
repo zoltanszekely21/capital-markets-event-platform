@@ -1,0 +1,13 @@
+{
+  "name": "Capital Markets - ingest->alert e2e latency",
+  "type": "metric",
+  "description": "95% of ingested anomalous trades produce a dispatched alert within 2 seconds. Measured end-to-end from market-data-ingestor accept to alert-dispatcher post-success.",
+  "tags": ["pipeline:capital-markets", "env:prod"],
+  "query": {
+    "numerator": "sum:capital_markets.pipeline.e2e_latency_under_2s.count{env:prod}.as_count()",
+    "denominator": "sum:capital_markets.pipeline.e2e_latency_total.count{env:prod}.as_count()"
+  },
+  "thresholds": [
+    {"timeframe": "30d", "target": 95.0, "warning": 97.0}
+  ]
+}

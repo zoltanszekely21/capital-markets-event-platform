@@ -1,0 +1,24 @@
+# Allow egress to private endpoints for Postgres (5432), Redis (6380 TLS),
+# and Key Vault (443). Pod CIDR routes private-link traffic via the AKS
+# subnet's VNet integration.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-managed-services
+  namespace: capital-markets
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: capital-markets
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.0.0.0/8        # private VNet space - includes PE subnet
+      ports:
+        - protocol: TCP
+          port: 5432                # Postgres
+        - protocol: TCP
+          port: 6380                # Redis TLS
+        - protocol: TCP
+          port: 443                 # Key Vault, ACR, AAD

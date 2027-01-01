@@ -1,0 +1,10 @@
+{
+  "name": "surveillance-api availability",
+  "type": "monitor",
+  "description": "99.9% monthly availability SLO for surveillance-api (2xx/3xx over total).",
+  "tags": ["service:surveillance-api", "env:prod"],
+  "thresholds": [
+    {"timeframe": "30d", "target": 99.9, "warning": 99.95}
+  ],
+  "monitor_ids": []
+}

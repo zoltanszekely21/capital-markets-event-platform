@@ -1,0 +1,28 @@
+# Scales alert-dispatcher on lag on `trades.anomalous`. Lower lag threshold
+# because anomalies are rare and we want low end-to-end alert latency.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: alert-dispatcher
+  namespace: capital-markets
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: alert-dispatcher
+  pollingInterval: 10
+  cooldownPeriod: 60
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  fallback:
+    failureThreshold: 3
+    replicas: 1
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka-cluster-kafka-bootstrap.kafka:9092
+        consumerGroup: alert-dispatcher
+        topic: trades.anomalous
+        lagThreshold: "50"
+        offsetResetPolicy: earliest
+        allowIdleConsumers: "false"

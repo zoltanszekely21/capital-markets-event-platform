@@ -1,0 +1,79 @@
+replicaCount: 2
+
+image:
+  repository: REPLACE_ME.azurecr.io/surveillance-api
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+env:
+  ENV: dev
+  LOG_LEVEL: INFO
+  REDIS_TTL_S: "30"
+  PG_POOL_MIN: "2"
+  PG_POOL_MAX: "10"
+
+# Secrets injected by Secrets Store CSI from Key Vault (see platform/k8s/rbac)
+# POSTGRES_DSN and REDIS_URL come from mounted secrets, not values.yaml.
+
+serviceAccount:
+  create: true
+  name: surveillance-api
+  workloadIdentityClientId: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 30
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+datadog:
+  apm: true
+  logs: true
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

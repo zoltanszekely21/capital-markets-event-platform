@@ -1,0 +1,11 @@
+{
+  "name": "[capital-markets] Redis evictions sustained",
+  "type": "query alert",
+  "query": "avg(last_10m):avg:redis.keys.evicted{env:prod}.as_rate() > 10",
+  "message": "Redis is evicting keys at > 10/s sustained, which means the cache is under-sized for the working set. surveillance-api will see elevated Postgres load.\n\n@slack-capital-markets-alerts",
+  "tags": ["env:prod", "team:platform"],
+  "options": {
+    "thresholds": {"critical": 10, "warning": 2},
+    "notify_no_data": false
+  }
+}

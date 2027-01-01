@@ -1,0 +1,37 @@
+datadog:
+  apiKeyExistingSecret: datadog-secret
+  appKeyExistingSecret: datadog-secret
+  site: datadoghq.eu
+  clusterName: capmkts-dev
+  tags:
+    - "env:dev"
+    - "project:capital-markets"
+  apm:
+    portEnabled: true
+    socketEnabled: true
+  logs:
+    enabled: true
+    containerCollectAll: true
+  processAgent:
+    enabled: true
+  systemProbe:
+    enabled: false
+  kubelet:
+    tlsVerify: false
+
+clusterAgent:
+  enabled: true
+  replicas: 1
+  metricsProvider:
+    enabled: true
+
+agents:
+  containers:
+    agent:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
